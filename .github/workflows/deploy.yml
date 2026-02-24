@@ -1,0 +1,61 @@
+name: CI/CD Website
+
+on:
+  push:
+    branches: [main, stg, dev]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate files
+        run: |
+          test -f index.html
+          test -x scripts/build.sh
+
+      - name: Build site
+        run: scripts/build.sh "${GITHUB_REF_NAME}"
+
+      - name: Upload preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-preview
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build site
+        run: scripts/build.sh "${GITHUB_REF_NAME}"
+
+      - name: Set destination folder
+        id: dest
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            echo "folder=" >> "$GITHUB_OUTPUT"
+          elif [ "${GITHUB_REF_NAME}" = "stg" ]; then
+            echo "folder=stg" >> "$GITHUB_OUTPUT"
+          elif [ "${GITHUB_REF_NAME}" = "dev" ]; then
+            echo "folder=dev" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: ${{ steps.dest.outputs.folder }}
+          keep_files: true
