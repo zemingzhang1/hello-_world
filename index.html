@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello World Deployment</title>
+    <style>
+      :root { font-family: Arial, sans-serif; }
+      body { margin: 0; background: #0f172a; color: #e2e8f0; }
+      main { max-width: 720px; margin: 3rem auto; padding: 2rem; background: #1e293b; border-radius: 14px; }
+      .tag { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-weight: bold; }
+      .prod { background: #16a34a; }
+      .stg { background: #d97706; }
+      .dev { background: #2563eb; }
+      ul { line-height: 1.8; }
+      code { background: #0f172a; padding: .1rem .3rem; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hello World CI/CD</h1>
+      <p>Environment: <span class="tag __ENV_CLASS__">__ENV_NAME__</span></p>
+      <p>Branch: <code>__BRANCH__</code></p>
+      <h2>Routes</h2>
+      <ul>
+        <li>Prod: <code>/</code></li>
+        <li>Staging: <code>/stg/</code></li>
+        <li>Development: <code>/dev/</code></li>
+      </ul>
+    </main>
+  </body>
+</html>
